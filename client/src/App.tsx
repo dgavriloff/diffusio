@@ -5,7 +5,8 @@ import { GameRoom } from './screens/GameRoom';
 import { Card } from './components/Card';
 import type { GameState } from './types';
 
-const socket: Socket = io('http://localhost:3001');
+const SERVER_URL = import.meta.env.VITE_SERVER_URL || 'http://localhost:3001';
+const socket: Socket = io(SERVER_URL);
 
 function App() {
   const [gameState, setGameState] = useState<GameState | null>(null);
