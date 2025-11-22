@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diffusio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'neo-white': '#FFFFFF',
+              'neo-black': '#000000',
+              'neo-pink': '#FF6B6B',
+              'neo-blue': '#4ECDC4',
+              'neo-yellow': '#FFE66D',
+            },
+            boxShadow: {
+              'neo': '4px 4px 0px 0px #000000',
+              'neo-sm': '2px 2px 0px 0px #000000',
+            },
+            fontFamily: {
+              sans: ['"Space Grotesk"', 'sans-serif'],
+            },
+            borderWidth: {
+              '3': '3px',
+            }
+          },
+        },
+      }
+    </script>
+    <style type="text/tailwindcss">
+      @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap');
+      
+      @layer base {
+        body {
+          @apply bg-neo-white text-neo-black font-sans;
+        }
+      }
+
+      @layer components {
+        .neo-btn {
+          @apply border-2 border-neo-black shadow-neo transition-all active:shadow-none active:translate-x-[4px] active:translate-y-[4px] font-bold px-6 py-3 bg-neo-white hover:bg-neo-yellow;
+        }
+        
+        .neo-card {
+          @apply border-2 border-neo-black shadow-neo bg-neo-white p-6;
+        }
+        
+        .neo-input {
+          @apply border-2 border-neo-black shadow-neo-sm p-3 focus:outline-none focus:shadow-neo transition-all w-full;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,75 @@
+import { useState, useEffect } from 'react';
+import { io, Socket } from 'socket.io-client';
+import { Lobby } from './screens/Lobby';
+import { GameRoom } from './screens/GameRoom';
+import { Card } from './components/Card';
+import type { GameState } from './types';
+
+const socket: Socket = io('http://localhost:3001');
+
+function App() {
+  const [gameState, setGameState] = useState<GameState | null>(null);
+  const [isConnected, setIsConnected] = useState(socket.connected);
+  const [playerId, setPlayerId] = useState<string>('');
+
+  useEffect(() => {
+    function onConnect() {
+      setIsConnected(true);
+      setPlayerId(socket.id || '');
+    }
+
+    function onDisconnect() {
+      setIsConnected(false);
+    }
+
+    function onStateUpdate(newState: GameState) {
+      setGameState(newState);
+    }
+
+    function onRoomCreated(newState: GameState) {
+      setGameState(newState);
+    }
+
+    function onTimerUpdate(timer: number) {
+      setGameState(prev => prev ? { ...prev, timer } : null);
+    }
+
+    function onError(msg: string) {
+      alert(msg);
+    }
+
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
+    socket.on('state_update', onStateUpdate);
+    socket.on('room_created', onRoomCreated);
+    socket.on('timer_update', onTimerUpdate);
+    socket.on('error', onError);
+
+    return () => {
+      socket.off('connect', onConnect);
+      socket.off('disconnect', onDisconnect);
+      socket.off('state_update', onStateUpdate);
+      socket.off('room_created', onRoomCreated);
+      socket.off('timer_update', onTimerUpdate);
+      socket.off('error', onError);
+    };
+  }, []);
+
+  if (!isConnected) {
+    return (
+      <div className="min-h-screen bg-neo-yellow flex items-center justify-center p-4">
+        <Card>
+          <h1 className="text-2xl font-bold mb-4">Connecting to server...</h1>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!gameState) {
+    return <Lobby socket={socket} />;
+  }
+
+  return <GameRoom gameState={gameState} socket={socket} playerId={playerId} />;
+}
+
+export default App;
