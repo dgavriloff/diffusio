@@ -11,12 +11,17 @@ const socket: Socket = io(SERVER_URL);
 function App() {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [isConnected, setIsConnected] = useState(socket.connected);
-  const [playerId, setPlayerId] = useState<string>('');
+  const [playerId, setPlayerId] = useState<string>(() => localStorage.getItem('diffusio_user_id') || '');
 
   useEffect(() => {
     function onConnect() {
       setIsConnected(true);
-      setPlayerId(socket.id || '');
+      // Use stored ID if available, otherwise wait for Lobby to generate it
+      const storedId = localStorage.getItem('diffusio_user_id');
+      if (storedId) {
+        setPlayerId(storedId);
+        socket.emit('register_user', storedId);
+      }
     }
 
     function onDisconnect() {
@@ -39,12 +44,28 @@ function App() {
       alert(msg);
     }
 
+    function onGameEnded() {
+      setGameState(null);
+      localStorage.removeItem('diffusio_room_id');
+      alert('Game ended by host.');
+    }
+
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('state_update', onStateUpdate);
     socket.on('room_created', onRoomCreated);
     socket.on('timer_update', onTimerUpdate);
     socket.on('error', onError);
+    socket.on('game_ended', onGameEnded);
+
+    socket.on('error', onError);
+
+    // Attempt reconnection if we have a stored room ID and user ID
+    const storedRoomId = localStorage.getItem('diffusio_room_id');
+    const storedUserId = localStorage.getItem('diffusio_user_id');
+    if (storedRoomId && storedUserId) {
+      socket.emit('reconnect_game', { roomId: storedRoomId, userId: storedUserId });
+    }
 
     return () => {
       socket.off('connect', onConnect);
@@ -53,8 +74,18 @@ function App() {
       socket.off('room_created', onRoomCreated);
       socket.off('timer_update', onTimerUpdate);
       socket.off('error', onError);
+      socket.off('game_ended', onGameEnded);
     };
   }, []);
+
+  // Save room ID when joining/creating
+  useEffect(() => {
+    if (gameState?.roomId) {
+      localStorage.setItem('diffusio_room_id', gameState.roomId);
+    } else {
+      localStorage.removeItem('diffusio_room_id');
+    }
+  }, [gameState?.roomId]);
 
   if (!isConnected) {
     return (
